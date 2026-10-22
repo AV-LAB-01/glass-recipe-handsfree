@@ -1,0 +1,7 @@
+{
+  "stage": "V2",
+  "version": 2,
+  "demo": "Step viewer + per-step countdown timers + keyboard/arrow/r/escape nav + repeat + auto-advance + history + localStorage persist. No mic in V1; M2 voice commands (mic only after explicit VOICE tap) added.",
+  "notes": "M1 complete. Tests: 13/13 pass. Voice commands added in M2 (VOICE_COMMANDS/parseVoiceCommand/isVoiceCommand, longest-key-wins; mic-gated by explicit VOICE tap). recipe-voice.test.js 6/6. Not a medical device.",
+  "updated": "2026-10-07"
+}

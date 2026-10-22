@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="mrbd-web-app-capable" content="yes">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1c1917">
+  <title>Glass Recipe Hands-Free</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="title">RECIPE</div>
+      <div class="clock" id="clock">--:--</div>
+    </header>
+
+    <div class="cue">
+      <div class="step-index" id="step-index">STEP 1 / 5</div>
+      <div class="step-text" id="step-text">Select a recipe and start.</div>
+      <div class="countdown" id="countdown">&mdash;</div>
+      <div class="progress"><span id="progress"></span></div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="prev-btn">&#8592; PREV</button>
+      <button class="btn outline" id="repeat-btn">REPEAT</button>
+      <button class="btn" id="next-btn">NEXT &#8594;</button>
+    </div>
+
+    <div class="row">
+      <button class="btn accent" id="start-btn">START</button>
+      <button class="btn selected" id="auto-btn">AUTO</button>
+      <button class="btn outline" id="reset-btn">RESET</button>
+    </div>
+
+    <div class="row">
+      <button class="btn outline" id="voice-btn">VOICE</button>
+    </div>
+
+    <div class="row" id="demo-controls" hidden><button class="btn" id="advance-btn">+60 SECONDS</button></div>
+
+    <div class="panel">
+      <div class="panel-title">COMPLETED STEPS</div>
+      <ul class="history" id="history"></ul>
+    </div>
+
+    <footer>
+      <div class="disclaimer">Lifestyle recipe guide, not medical advice. Voice is optional; your browser may send speech to its recognition service. Recipe state stays on your device.</div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var RF = (typeof window !== "undefined") && window.RecipeHF;
+    if (!RF) return;
+
+    var STORE = /(?:^|\/)demo\.html$/.test(location.pathname) ? "recipe-handsfree-demo" : "recipe-handsfree-v1";
+    var isDemo = /(?:^|\/)demo\.html$/.test(location.pathname);
+    var clock = isDemo ? RF.manualClock(Date.now() / 1000) : RF.defaultClock();
+    var p = RF.createPlayer(RF.DEFAULT_STEPS, { autoAdvance: true }, clock);
+    if (isDemo) {
+      document.getElementById("demo-controls").hidden = false;
+      document.getElementById("advance-btn").addEventListener("click", function () { clock.advance(60); tickLoop(); });
+    }
+    var tickTimer = null;
+    var bc = null;
+    try { if (typeof BroadcastChannel !== "undefined") bc = new BroadcastChannel("av-glass"); } catch (e) {}
+
+    var $ = function (id) { return document.getElementById(id); };
+    var clockEl = $("clock");
+    var stepIndex = $("step-index");
+    var stepText = $("step-text");
+    var countdown = $("countdown");
+    var progress = $("progress");
+    var startBtn = $("start-btn");
+    var resetBtn = $("reset-btn");
+    var autoBtn = $("auto-btn");
+    var prevBtn = $("prev-btn");
+    var nextBtn = $("next-btn");
+    var repeatBtn = $("repeat-btn");
+    var historyEl = $("history");
+    var voiceBtn = $("voice-btn");
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    function save() {
+      try { if (typeof localStorage === "undefined") return; localStorage.setItem(STORE, JSON.stringify({ player: p.toState(), auto: p.autoAdvance })); } catch (e) {}
+    }
+    function restore() {
+      try {
+        if (typeof localStorage === "undefined") return;
+        var str = localStorage.getItem(STORE);
+        if (str) {
+          var snap = JSON.parse(str);
+          if (snap.player) { p.fromState(snap.player); }
+          if (typeof snap.auto === "boolean") p.setAutoAdvance(snap.auto);
+        }
+      } catch (e) {}
+    }
+
+    function fmtRemaining(rem, total) {
+      if (!total) return "\u2014";
+      rem = Math.ceil(rem);
+      var m = Math.floor(rem / 60); var sc = rem % 60;
+      return pad2(m) + ":" + pad2(sc);
+    }
+
+    function render() {
+      clockEl.textContent = RF.formatHM ? RF.formatHM(clock.now()) : ("00:00");
+      var cur = p.current();
+      stepIndex.textContent = "STEP " + RF.formatProgress(p.index + 1, p.total());
+      stepText.textContent = cur ? cur.text : "";
+      var rest = p.currentRest();
+      countdown.textContent = fmtRemaining(rest.remaining, rest.total);
+      progress.style.width = Math.round(rest.fraction * 100) + "%";
+
+      if (p.status === "active") { startBtn.textContent = "PAUSE"; startBtn.classList.add("selected"); }
+      else { startBtn.textContent = "START"; startBtn.classList.remove("selected"); }
+      autoBtn.classList.toggle("selected", p.autoAdvance);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      var items = p.history.slice(-8).reverse();
+      if (!items.length) { historyEl.innerHTML = '<li class="step-muted">No steps timed yet.</li>'; return; }
+      var html = "";
+      for (var i = 0; i < items.length; i++) {
+        var c = items[i];
+        html += '<li><span class="clock">' + RF.formatHM(c.t) + '</span> \u00B7 <span class="done">' + escapeHtml(c.text) + '</span></li>';
+      }
+      historyEl.innerHTML = html;
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+      });
+    }
+    function showFired(text) {
+      stepText.style.transition = "none";
+      stepText.style.color = "var(--accent)";
+      setTimeout(function () { stepText.style.color = ""; }, 1400);
+    }
+
+    function tickLoop() {
+      var r = p.tick();
+      if (r && r.expired) { showFired(p.current() ? p.current().text : ""); save(); }
+      render();
+    }
+    function startLoop() { if (tickTimer) return; tickTimer = setInterval(tickLoop, 250); }
+
+    function nav(action) {
+      if (action === "next") p.next();
+      else if (action === "prev") p.prev();
+      else if (action === "repeat") p.repeat();
+      else if (action === "reset") p.reset();
+      else if (action === "start") p.start();
+      else if (action === "pause") p.pause();
+      else if (action === "toggle") { if (p.status === "active") p.pause(); else p.start(); }
+      render(); save();
+    }
+
+    startBtn.addEventListener("click", function () { nav("toggle"); });
+    resetBtn.addEventListener("click", function () { nav("reset"); });
+    prevBtn.addEventListener("click", function () { nav("prev"); });
+    nextBtn.addEventListener("click", function () { nav("next"); });
+    repeatBtn.addEventListener("click", function () { nav("repeat"); });
+    autoBtn.addEventListener("click", function () {
+      p.setAutoAdvance(!p.autoAdvance);
+      autoBtn.classList.toggle("selected", p.autoAdvance);
+      render(); save();
+    });
+
+    var SR = !isDemo && (typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition)) ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+    voiceBtn.disabled = !SR;
+    var voiceOn = false;
+    var recognition = null;
+    voiceBtn.addEventListener("click", function () {
+      if (voiceOn) { voiceOn = false; voiceBtn.classList.remove("selected"); voiceBtn.textContent = "VOICE"; if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; } return; }
+      if (!SR) return;
+      voiceOn = true; voiceBtn.classList.add("selected"); voiceBtn.textContent = "STOP VOICE";
+      try { recognition = new SR(); } catch (e) { voiceOn = false; voiceBtn.classList.remove("selected"); voiceBtn.textContent = "VOICE"; return; }
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.onresult = function (e) {
+        if (!voiceOn) return;
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          var txt = (e.results[i][0].transcript || "").trim();
+          if (!txt) continue;
+          var cmd = RF.parseVoiceCommand(txt);
+          if (cmd.action) { nav(cmd.action); showFired("VOICE: " + cmd.match); }
+        }
+      };
+      recognition.onerror = function () { voiceOn = false; voiceBtn.classList.remove("selected"); voiceBtn.textContent = "VOICE"; };
+      recognition.onend = function () { if (voiceOn) { try { recognition.start(); } catch (err) {} } else { voiceBtn.classList.remove("selected"); voiceBtn.textContent = "VOICE"; } };
+      try { recognition.start(); } catch (e) { voiceOn = false; voiceBtn.classList.remove("selected"); voiceBtn.textContent = "VOICE"; }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+      var action = RF.keyToNav(e.key);
+      if (action) {
+        e.preventDefault();
+        nav(action);
+      }
+    });
+
+    if (bc) {
+      bc.addEventListener("message", function (e) {
+        var msg = e.data || {};
+        if (msg && msg.cmd === "ping") {
+          bc.postMessage({ v: 1, source: "recipe-handsfree", app: "recipe-handsfree", cmd: "pong",
+            payload: { status: p.status, index: p.index, total: p.total(), stepTimer: p.current() ? p.current().timer : 0, autoAdvance: p.autoAdvance } });
+        }
+      });
+    }
+
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+
+    restore();
+    render();
+    startLoop();
+  })();
+  </script>
+</body>
+</html>
