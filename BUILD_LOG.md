@@ -7,3 +7,7 @@
 - Made manifest and service-worker assets relative; service worker preserves other apps’ caches.
 - Validation: final npm test 29 passed, 0 failed; npm run build passed; node --check passed for all 7 JS files outside dist. Both dist pages and every local src/href verified, plus manifest icons and service-worker asset paths. Demo/navigation/voice dispatch exercised with Node VM DOM simulation.
 - PRD.md reviewed; SOUL.md absent. M3 recipe import not implemented. Phone/glasses rendering, real mic permissions and browser service-worker lifecycle remain for human verification. No network, installs, publication, deployment or Unreal stub changes.
+
+## 2026-11-02 — re-verify (claude, light pass)
+- Verified: `npm test` (node --test) -> 29/29 pass. Nothing failing; no code changes.
+- Committed hub-generated AGENTS.md / AUTOPILOT-HANDOFF.md / source-of-truth.htm / style-sheets/ that were untracked. Not pushed.

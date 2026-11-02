@@ -1,0 +1,47 @@
+{
+ "HERO": "a step card glyph: a bold step number with a small timer ring",
+ "items": [
+  {
+   "id": "ui-step-card",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "The step card glyph, step three. Glanceable amber-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous amber line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #1C1917, text #FFFFFF, amber #FBBF24, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the Recipe Hands-Free P0 build, ui set."
+  },
+  {
+   "id": "ui-timer-ring",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "Step timer ring in four states. Glanceable amber-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous amber line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #1C1917, text #FFFFFF, amber #FBBF24, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the Recipe Hands-Free P0 build, ui set."
+  },
+  {
+   "id": "ui-voice",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "Voice command glyphs: next, back, repeat. Glanceable amber-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous amber line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #1C1917, text #FFFFFF, amber #FBBF24, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the Recipe Hands-Free P0 build, ui set."
+  },
+  {
+   "id": "ui-ingredients",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "Ingredient list card with five rows. Glanceable amber-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous amber line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #1C1917, text #FFFFFF, amber #FBBF24, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the Recipe Hands-Free P0 build, ui set."
+  },
+  {
+   "id": "store-lifestyle",
+   "group": "store",
+   "w": 768,
+   "h": 1344,
+   "prompt": "Cook in a warm kitchen with floury hands wearing glasses. Glanceable amber-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous amber line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Full-bleed composition, palette panel #1C1917, text #FFFFFF, amber #FBBF24, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 768×1344. For the Recipe Hands-Free P0 build, store set."
+  },
+  {
+   "id": "environment-hob",
+   "group": "environment",
+   "w": 1344,
+   "h": 768,
+   "prompt": "Hob view with a pan and the timer ring. Glanceable amber-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous amber line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Full-bleed composition, palette panel #1C1917, text #FFFFFF, amber #FBBF24, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1344×768. For the Recipe Hands-Free P0 build, environment set."
+  }
+ ]
+}
