@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Glass Recipe Hands-Free",
+  "description": "Hands-free recipe steps with big type, timers and optional voice next/prev.",
+  "appearance": {
+    "theme_color": "#1c1917",
+    "icon": {
+      "src": "icon-192.png",
+      "type": "monochrome"
+    }
+  }
+}
